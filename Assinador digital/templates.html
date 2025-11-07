@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assinador - Passo 1: Upload</title>
+    <style href="{{ url_for('static', filename='styles.css') }}">
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 600px; margin: auto; }
+        form { border: 1px solid #ccc; padding: 20px; border-radius: 8px; }
+        div { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input[type="file"] { width: 100%; }
+        fieldset { border: 1px solid #ddd; }
+        fieldset label { font-weight: normal; }
+        button { font-size: 1.2em; padding: 10px 15px; background-color: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h2>Assinador de Termos</h2>
+    <p><b>Passo 1:</b> Selecione o Termo em PDF e escolha as pastas de destino.</p>
+
+    <form action="/upload" method="POST" enctype="multipart/form-data">
+        <div>
+            <label for="file">1. Selecione o PDF:</label>
+            <input type="file" id="file" name="file" accept=".pdf" required>
+        </div>
+
+        <div>
+            <fieldset>
+                <legend><b>2. Salvar cópias em:</b></legend>
+                <label>
+                    <input type="checkbox" name="pastas" value="juridico"> Jurídico
+                </label>
+                <label>
+                    <input type="checkbox" name="pastas" value="controladoria"> Controladoria
+                </label>
+                <label>
+                    <input type="checkbox" name="pastas" value="departamento_pessoal"> Departamento Pessoal
+                </label>
+                <label>
+                    <input type="checkbox" name="pastas" value="arquivo"> Arquivo
+                </label>
+            </fieldset>
+        </div>
+        
+        <button type="submit">Ir para Assinatura</button>
+    </form>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Assinador - Passo 2: Assinatura</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style href="{{ url_for('static', filename='styles.css') }}">
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        #signature-pad-container {
+            border: 2px dashed #ccc;
+            width: 90%;
+            max-width: 600px;
+            margin: 20px 0;
+            touch-action: none; /* Essencial para o tablet A9+ */
+        }
+        canvas { width: 100%; height: 300px; background-color: #f9f9f9; }
+        button { font-size: 1.2em; padding: 10px; margin-right: 10px; }
+        input[type="email"] { font-size: 1.1em; padding: 8px; width: 90%; max-width: 580px; }
+    </style>
+</head>
+<body>
+    <h2>Passo 2: Assinatura do Termo</h2>
+    <h3>Documento: {{ filename }}</h3>
+    
+    <p>Por favor, digite seu e-mail para receber a cópia e assine abaixo:</p>
+
+    <div>
+        <label for="email"><b>Seu E-mail:</b></label>
+        <input type="email" id="email" required placeholder="seunome@empresa.com">
+    </div>
+
+    <div id="signature-pad-container">
+        <canvas id="signature-canvas"></canvas>
+    </div>
+    
+    <button id="clear-button">Limpar</button>
+    <button id="save-button">Assinar e Enviar</button>
+
+    <input type="hidden" id="pastas-selecionadas" value="{{ pastas_selecionadas }}">
+    <input type="hidden" id="filename" value="{{ filename }}">
+
+    <script src="{{ url_for('static', filename='signature_pad.umd.min.js') }}"></script>
+    <script>
+        const canvas = document.getElementById('signature-canvas');
+        const signaturePad = new SignaturePad(canvas, {
+            backgroundColor: 'rgb(249, 249, 249)'
+        });
+
+        document.getElementById('clear-button').addEventListener('click', () => {
+            signaturePad.clear();
+        });
+
+        document.getElementById('save-button').addEventListener('click', async () => {
+            if (signaturePad.isEmpty()) {
+                return alert("Por favor, forneça sua assinatura.");
+            }
+            
+            const email = document.getElementById('email').value;
+            if (!email) {
+                return alert("Por favor, preencha o email.");
+            }
+
+            // Pega os dados dos campos ocultos
+            const pastas = document.getElementById('pastas-selecionadas').value;
+            const filename = document.getElementById('filename').value;
+            const signatureBase64 = signaturePad.toDataURL('image/png');
+            
+            // Desabilita o botão para evitar cliques duplos
+            document.getElementById('save-button').disabled = true;
+            document.getElementById('save-button').innerText = "Processando...";
+
+            // Envia TUDO para o servidor Python
+            const response = await fetch('/processar_assinatura', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    signature: signatureBase64,
+                    filename: filename,
+                    email: email,
+                    pastas: pastas // Envia a string "juridico,arquivo"
+                })
+            });
+
+            const result = await response.json();
+            if (result.status === 'sucesso') {
+                alert(result.message);
+                window.location.href = "/"; // Volta para a página inicial
+            } else {
+                alert("Erro: " + result.message);
+                document.getElementById('save-button').disabled = false;
+                document.getElementById('save-button').innerText = "Assinar e Enviar";
+            }
+        });
+    </script>
+</body>
+</html>
